@@ -1,0 +1,16 @@
+This folder contains an example initialization app using Scrutiny Embedded
+You must have all dependencies installed according to the Scrutiny documentation
+https://scrutinydebugger.com/guide-instrumentation.html
+
+This initialization example was built for the STM32F4 BSP. However, it should work
+for most other BSPs. The only thing you need to change is the specified USART/UART 
+stream.
+
+Please read section 10.3 of the RTEMS user manual for instructions on how to build,
+run, and debug using the Scrutiny example provided.
+
+When launching the Scrutiny server, ensure that you launch in the same directory
+where config.json is located.
+
+For instructions on how to build programs or how to run the exe, please refer
+to the BSP documentation in https://docs.rtems.org

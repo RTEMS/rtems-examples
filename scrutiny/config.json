@@ -1,0 +1,17 @@
+{
+    "name": "RTEMS Demo",
+    "api": {
+        "client_interface_config": {
+            "host": "0.0.0.0",
+            "port": 8765
+        }
+    },
+    "device": {
+        "response_timeout": 10.0,
+        "link_type": "serial",
+        "link_config": {
+            "portname": "/dev/ttyACM0",
+            "baudrate": 115200
+        }
+    }
+}

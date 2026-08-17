@@ -49,6 +49,7 @@ def build(bld):
     bld.recurse('cxx')
     bld.recurse('c11')
     bld.recurse('lvgl')
+    bld.recurse('scrutiny')
 
 def rebuild(ctx):
     import waflib.Options

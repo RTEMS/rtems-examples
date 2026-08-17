@@ -1,0 +1,51 @@
+# Copyright 2026 Abdullah Wasiq (aftwasiq@gmail.com)
+#
+# This file's license is 2-clause BSD as in this distribution's LICENSE.2 file.
+#
+
+import rtems_waf.rtems as rtems
+import os
+import subprocess
+
+def configure(conf):
+    rtems.configure(conf)
+
+    conf.check_cfg(package = 'scrutiny-cwrapper', mandatory = True)
+    conf.check_cfg(package = 'scrutiny-embedded', mandatory = True)
+
+def build(bld):
+    rtems.build(bld)
+    arch_inc_path = rtems.arch_bsp_include_path(str(bld.env.RTEMS_VERSION),
+                                                str(bld.env.RTEMS_ARCH_BSP))
+    include_paths = ['', 
+                     'cwrapper',]
+
+    for i in range(0, len(include_paths)):
+        include_paths[i] = os.path.join(bld.env.PREFIX, arch_inc_path, include_paths[i])
+
+    bld(features = 'c cprogram',
+        target = 'scrutiny_test.exe',
+        source = ['test.c'],
+        includes = include_paths,
+        lib = ['scrutiny-cwrapper', 'scrutiny-embedded', 'rtemstest', 'stdc++'],
+        defines = ['SCRUTINY_ENABLE_DATALOGGING=1'],
+        cflags = ['-g', '-O0'])
+
+    bld.add_post_fun(sfd_postbuild)
+
+def sfd_postbuild(bld):
+    elf = bld.get_tgen_by_name('scrutiny_test.exe').link_task.outputs[0].abspath()
+    out = bld.bldnode.abspath()
+    work = os.path.join(out, 'sfd_work')
+    os.makedirs(work, exist_ok=True)
+
+    for cmd in [
+        ['scrutiny', 'elf2varmap', elf, '--output', work, '--cppfilt', 'arm-rtems7-c++filt'],
+        ['scrutiny', 'get-firmware-id', elf, '--output', work],
+        ['scrutiny', 'tag-firmware-id', elf, '--inplace'],       
+        ['scrutiny', 'make-metadata', '--output', work, '--project-name', 'RTEMS_DEMO', '--version', '1'],
+        ['scrutiny', 'make-sfd', work, os.path.join(out, 'scrutiny_test.sfd')],
+        ['scrutiny', 'install-sfd', os.path.join(out, 'scrutiny_test.sfd')],
+      ]:
+        subprocess.run(cmd, check=True)
+

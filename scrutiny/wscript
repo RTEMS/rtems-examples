@@ -1,0 +1,11 @@
+# Copyright 2026 Abdullah Wasiq (aftwasiq@gmail.com)
+#
+# This file's license is 2-clause BSD as in this distribution's LICENSE.2 file.
+#
+
+import rtems_waf.rtems as rtems
+
+def build(bld):
+    rtems.build(bld)
+    bld.recurse('init')
+

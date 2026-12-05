@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright 2026 On-Line Applications Research Corporation (OAR)
+#
+# This file's license is 2-clause BSD as in this distribution's LICENSE.2 file.
+#
+
+def configure(conf):
+    conf.check_cc(header_name = 'rtems/rtl/rtl-fwd.h',
+                  link_header_test = False,
+                  uselib_store = 'RTEMS_LIBDL',
+                  mandatory = False,
+                  msg = 'Checking for RTEMS dynamic loader support')
+
+def build(bld):
+    if bld.env.HAVE_RTEMS_LIBDL:
+        bld.recurse('obj-elf')

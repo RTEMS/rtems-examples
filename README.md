@@ -10,6 +10,7 @@ reflects a set of related examples.
 | benchmarks   | Collection of various public benchmark program          |
 | classic_api  | Classic API examples (no LED)                           |
 | cxx          | C++ examples                                            |
+| dynamic_loader | Dynamic Loader (libdl / RTL) examples                 |
 | file_io      | File I/O                                                |
 | filesystem   | File systems, check inside for more details             |
 | gdb          | Programs to exercise GDB features                       |

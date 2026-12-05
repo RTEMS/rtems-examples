@@ -23,6 +23,7 @@ def init(ctx):
 def bsp_configure(conf, arch_bsp):
     rtems_bsd.bsp_configure(conf, arch_bsp, mandatory = False)
     conf.recurse('lvgl')
+    conf.recurse('dynamic_loader', once = False)
 
 def options(opt):
     rtems.options(opt)
@@ -50,6 +51,7 @@ def build(bld):
     bld.recurse('c11')
     bld.recurse('lvgl')
     bld.recurse('scrutiny')
+    bld.recurse('dynamic_loader')
 
 def rebuild(ctx):
     import waflib.Options

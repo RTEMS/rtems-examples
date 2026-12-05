@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright 2026 On-Line Applications Research Corporation (OAR)
+#
+# This file's license is 2-clause BSD as in this distribution's LICENSE.2 file.
+#
+
+# Waf build script for the RTEMS ELF object loading example
+import tarfile
+import rtems_waf.rtems as rtems
+import rtems_waf.dl as dl
+
+def _make_tar(task):
+    with tarfile.open(task.outputs[0].abspath(), 'w',
+                      format = tarfile.USTAR_FORMAT) as tar:
+        for src in task.inputs:
+            tar.add(src.abspath(), arcname = src.name)
+    return 0
+
+def build(bld):
+    rtems.build(bld)
+
+    if not rtems.check_env(bld, 'RTEMS_SYMS', 'RTEMS_BIN2C'):
+        return
+
+    # 1. Compile the dynamically loadable ELF object module.
+    bld(
+        rule = '${CC} ${CFLAGS} ${CPPFLAGS} -c ${SRC} -o ${TGT}',
+        source = 'dl_module.c',
+        target = 'dl_module.o',
+        color = 'GREEN',
+    )
+
+    # 2. Package dl_module.o into a USTAR archive for IMFS.
+    bld(
+        rule = _make_tar,
+        source = 'dl_module.o',
+        target = 'dl-tar.tar',
+        color = 'CYAN',
+    )
+
+    # 3. Convert the tar archive into C source/header arrays.
+    bld(
+        rule = '${RTEMS_BIN2C} -N dl_tar ${SRC} ${TGT[0].abspath()}',
+        source = 'dl-tar.tar',
+        target = ['dl-tar.c', 'dl-tar.h'],
+        ext_out = ['.h'],
+        color = 'PINK',
+    )
+
+    # 4. Compile base application objects (reused for .pre and .exe).
+    bld.objects(
+        target = 'dl_obj-elf_objs',
+        source = ['init.c', 'rtems_config.c', 'dl-tar.c'],
+        includes = ['.'],
+    )
+
+    # 5. Pre-link base executable to extract its symbol table.
+    bld(
+        features = 'c cprogram',
+        target = 'dl_obj-elf.pre',
+        use = ['dl_obj-elf_objs'],
+    )
+
+    # 6. Generate embedded symbol table object from the pre-linked image.
+    dl.syms(bld, target = 'dl_obj-elf-sym.o', source = 'dl_obj-elf.pre')
+
+    # 7. Link final executable with the embedded base symbol table.
+    bld(
+        features = 'c cprogram',
+        target = 'dl_obj-elf.exe',
+        use = ['dl_obj-elf_objs', 'dl_obj-elf-sym.o'],
+    )

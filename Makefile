@@ -10,3 +10,8 @@ SUBDIRS += uboot
 
 # Language Specific Examples
 SUBDIRS += cxx c11
+
+# Dynamic Loader Examples (only on architectures with libdl support)
+ifneq (,$(wildcard $(RTEMS_MAKEFILE_PATH)/lib/include/rtems/rtl/rtl.h))
+SUBDIRS += dynamic_loader
+endif
